@@ -1,0 +1,203 @@
+---
+// The Yaadein series page. It is served at /yaadein and at every short link printed in the books
+// (/amazon-y1 ... /amazon-y5, /pothi-y1 ... /pothi-y5). The printed links must never change;
+// what they show can. `have` is the volume the visitor already owns, `store` the edition they bought.
+const { have = 0, store = 'amazon', canonical = 'https://natwar.com/yaadein/', index = true } = Astro.props;
+
+const books = [
+  { n: 1, asin: 'B0HN33BJW3', puzzles: 65, colour: '#7A1F2B', line: 'Old Hindi films, cricket, festivals, food and the epics' },
+  { n: 2, asin: 'B0HN9J2ZTB', puzzles: 58, colour: '#0D4A52', line: 'Train journeys, wedding bells, the spice box and tales grandmother told' },
+  { n: 3, asin: 'B0HNHB58R3', puzzles: 57, colour: '#2B2E6B', line: 'Hill stations, radio days, Doordarshan days, forts and street food' },
+  { n: 4, asin: 'B0HNMFZK9K', puzzles: 54, colour: '#174D2E', line: 'School days, the post office, scooters, fruits and family game night' },
+  { n: 5, asin: 'B0HP8BZZ98', puzzles: 53, colour: '#4A1F4F', line: "Old Bombay, chai and coffee, mother's kitchen and summer holidays at Nani's" },
+];
+const countries = [
+  { code: 'us', name: 'United States', host: 'www.amazon.com' },
+  { code: 'uk', name: 'United Kingdom', host: 'www.amazon.co.uk' },
+  { code: 'ca', name: 'Canada', host: 'www.amazon.ca' },
+  { code: 'au', name: 'Australia', host: 'www.amazon.com.au' },
+  { code: 'in', name: 'India', host: '' },
+];
+const title = 'Yaadein: Large Print Puzzle Books for Indian Grandparents';
+const description = 'Five large print puzzle books full of the films, food, festivals and cricket of India. All-new puzzles in every volume.';
+const start = store === 'pothi' ? 'in' : 'us';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{!index && <meta name="robots" content="noindex" />}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#7A1F2B" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content="https://natwar.com/yaadein/vol1.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Serif:wght@700&display=swap" rel="stylesheet" />
+<script is:inline>
+  (function(){
+    var n = navigator, ua = n.userAgent || '';
+    window.gtag = function(){ (window.dataLayer = window.dataLayer || []).push(arguments); };
+    if (n.webdriver === true || /HeadlessChrome|Lighthouse|PhantomJS|Puppeteer|Playwright/i.test(ua)) return;
+    gtag('js', new Date());
+    gtag('config', 'G-NQVV4L0M4M');
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-NQVV4L0M4M';
+    document.head.appendChild(s);
+  })();
+</script>
+</head>
+<body data-country={start} data-have={have} data-store={store}>
+
+<header class="top">
+  <img src="/yaadein/logo-dark.png" alt="Yaadein" width="250" height="70" />
+  <p class="tag">Puzzles from the India of their memories</p>
+</header>
+
+<main>
+  <section class="intro">
+    {have > 0
+      ? <h1>You have Volume {have}. Here is the rest of the family.</h1>
+      : <h1>Five books of large print puzzles, full of home.</h1>}
+    <p>Every Yaadein book has all-new puzzles in big, clear print: word searches,
+    crosswords, quizzes, riddles and Memory Lane pages. No question is repeated
+    from one book to the next.</p>
+  </section>
+
+  <nav class="where" aria-label="Country">
+    <span class="where-label">Where should the books be delivered?</span>
+    <div class="chips">
+      {countries.map((c) => (
+        <button type="button" class="chip" data-code={c.code} data-host={c.host} aria-pressed={c.code === start ? 'true' : 'false'}>{c.name}</button>
+      ))}
+    </div>
+  </nav>
+
+  <ol class="books">
+    {books.map((b) => (
+      <li class:list={['book', { mine: b.n === have }]} style={`--vol:${b.colour}`}>
+        <a class="cover buy" data-n={b.n} data-asin={b.asin} href={`https://www.amazon.com/dp/${b.asin}`} tabindex="-1" aria-hidden="true">
+          <img src={`/yaadein/vol${b.n}.jpg`} alt="" width="600" height="776" loading={b.n > 2 ? 'lazy' : 'eager'} />
+        </a>
+        <div class="about">
+          <h2>Volume {b.n}{b.n === have && <span class="badge">You have this one</span>}</h2>
+          <p class="line">{b.line}</p>
+          <p class="count">{b.puzzles} puzzles</p>
+          <a class="button buy" data-n={b.n} data-asin={b.asin} href={`https://www.amazon.com/dp/${b.asin}`}>
+            <span class="label">Buy on Amazon</span>
+          </a>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <section class="gift">
+    <h2>A gift that starts conversations</h2>
+    <p>Yaadein began as a present for my mother-in-law. The books are made for
+    parents and grandparents who grew up in India, and for the families who
+    love to hear their stories.</p>
+    <p class="sign">Natwar Maheshwari</p>
+  </section>
+</main>
+
+<footer>
+  <p>Yaadein is written and published by <a href="https://natwar.com/">Natwar Maheshwari</a>.</p>
+</footer>
+
+<script is:inline>
+  (function () {
+    var body = document.body;
+    var chips = [].slice.call(document.querySelectorAll('.chip'));
+    var links = [].slice.call(document.querySelectorAll('a.buy'));
+    function guess() {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return 'in';
+      if (tz === 'Europe/London') return 'uk';
+      if (/^Australia\//.test(tz)) return 'au';
+      if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Moncton)$/.test(tz)) return 'ca';
+      if (/^(America|Pacific\/Honolulu)/.test(tz)) return 'us';
+      return '';
+    }
+    function set(code) {
+      var chip = chips.filter(function (c) { return c.dataset.code === code; })[0] || chips[0];
+      body.dataset.country = chip.dataset.code;
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      links.forEach(function (a) {
+        var india = chip.dataset.code === 'in';
+        a.href = india
+          ? 'https://store.pothi.com/book/natwar-maheshwari-yaadein-volume-' + a.dataset.n + '/'
+          : 'https://' + chip.dataset.host + '/dp/' + a.dataset.asin;
+        var label = a.querySelector('.label');
+        if (label) label.textContent = india ? 'Buy on Pothi.com' : 'Buy on Amazon';
+      });
+    }
+    var saved = '';
+    try { saved = localStorage.getItem('yaadein-country') || ''; } catch (e) {}
+    set(saved || guess() || body.dataset.country);
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        set(c.dataset.code);
+        try { localStorage.setItem('yaadein-country', c.dataset.code); } catch (e) {}
+      });
+    });
+    links.forEach(function (a) {
+      a.addEventListener('click', function () {
+        gtag('event', 'yaadein_buy_click', {
+          volume: a.dataset.n, country: body.dataset.country,
+          have: body.dataset.have, store: body.dataset.store,
+        });
+      });
+    });
+  })();
+</script>
+
+<style is:global>
+  :root { --maroon: #7A1F2B; --saffron: #E8A33D; --cream: #FFF6E5; --ink: #1A1A1A; --soft: #5b5348; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'Noto Sans', system-ui, sans-serif; font-size: 1.125rem; line-height: 1.6; }
+  h1, h2 { font-family: 'Noto Serif', Georgia, serif; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+  .top { background: var(--maroon); color: var(--cream); text-align: center; padding: 1.75rem 1rem 1.5rem; }
+  .top img { display: block; margin: 0 auto; height: auto; max-width: 62vw; }
+  .tag { margin: 0.5rem 0 0; font-size: 1rem; opacity: 0.92; }
+  main { max-width: 46rem; margin: 0 auto; padding: 0 1rem 3rem; }
+  .intro { padding: 2.25rem 0 0.5rem; }
+  .intro h1 { font-size: clamp(1.7rem, 5.5vw, 2.4rem); margin: 0 0 0.9rem; color: var(--maroon); }
+  .intro p { margin: 0; max-width: 38rem; }
+  .where { margin: 1.75rem 0 0.5rem; padding: 1rem 0; border-top: 1px solid #e6d8bd; border-bottom: 1px solid #e6d8bd; }
+  .where-label { display: block; font-weight: 600; margin-bottom: 0.6rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { font: inherit; font-size: 1rem; padding: 0.45rem 0.95rem; border-radius: 999px; border: 1.5px solid var(--maroon); background: transparent; color: var(--maroon); cursor: pointer; }
+  .chip[aria-pressed='true'] { background: var(--maroon); color: var(--cream); }
+  .chip:focus-visible, .button:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+  .books { list-style: none; margin: 0; padding: 0; }
+  .book { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 1.5rem; align-items: center; padding: 1.75rem 0; border-bottom: 1px solid #e6d8bd; }
+  .cover img { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 6px 18px rgba(60, 30, 10, 0.28); }
+  .about h2 { font-size: 1.6rem; margin: 0 0 0.35rem; color: var(--vol); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .badge { font-family: 'Noto Sans', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; background: #f1e3c6; color: var(--soft); padding: 0.2rem 0.6rem; border-radius: 999px; }
+  .line { margin: 0 0 0.3rem; }
+  .count { margin: 0 0 1rem; color: var(--soft); font-size: 1rem; }
+  .button { display: inline-block; background: var(--saffron); color: var(--ink); font-weight: 600; text-decoration: none; padding: 0.7rem 1.5rem; border-radius: 999px; }
+  .button:hover { filter: brightness(0.95); }
+  .mine .cover img { opacity: 0.55; box-shadow: none; }
+  .mine .button { background: transparent; border: 1.5px solid #c9b78f; color: var(--soft); font-weight: 400; }
+  .gift { padding: 2.5rem 0 0; }
+  .gift h2 { font-size: 1.5rem; margin: 0 0 0.6rem; color: var(--maroon); }
+  .gift p { margin: 0 0 0.6rem; max-width: 38rem; }
+  .sign { font-family: 'Noto Serif', Georgia, serif; color: var(--soft); }
+  footer { background: var(--maroon); color: var(--cream); text-align: center; padding: 1.25rem 1rem; font-size: 0.95rem; }
+  footer p { margin: 0; }
+  footer a { color: inherit; }
+  @media (max-width: 30rem) {
+    .book { gap: 1rem; grid-template-columns: 6.5rem 1fr; align-items: start; }
+    .about h2 { font-size: 1.35rem; }
+    .button { padding: 0.65rem 1.2rem; }
+  }
+</style>
+</body>
+</html>

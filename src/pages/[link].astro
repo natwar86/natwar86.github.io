@@ -1,0 +1,17 @@
+---
+// Short links printed in the Yaadein books (QR code and text). One per edition and volume.
+// NEVER rename or remove one: the link is on paper. Change what the page shows instead.
+import Yaadein from '../components/Yaadein.astro';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const store of ['amazon', 'pothi']) {
+    for (let n = 1; n <= 5; n++) {
+      paths.push({ params: { link: `${store}-y${n}` }, props: { store, have: n } });
+    }
+  }
+  return paths;
+}
+const { store, have } = Astro.props;
+---
+<Yaadein store={store} have={have} index={false} />
