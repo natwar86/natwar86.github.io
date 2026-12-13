@@ -82,7 +82,7 @@ const start = store === 'pothi' ? 'in' : 'us';
   <ol class="books">
     {books.map((b) => (
       <li class:list={['book', { mine: b.n === have }]} style={`--vol:${b.colour}`}>
-        <a class="cover buy" data-n={b.n} data-asin={b.asin} data-in-asin={b.inAsin} href={`https://www.amazon.com/dp/${b.asin}`} tabindex="-1" aria-hidden="true">
+        <a class="cover buy" target="_blank" rel="noopener" data-n={b.n} data-asin={b.asin} data-in-asin={b.inAsin} href={`https://www.amazon.com/dp/${b.asin}`} tabindex="-1" aria-hidden="true">
           <img src={`/yaadein/vol${b.n}.jpg`} alt="" width="600" height="776" loading={b.n > 2 ? 'lazy' : 'eager'} />
         </a>
         <div class="about">
@@ -90,13 +90,13 @@ const start = store === 'pothi' ? 'in' : 'us';
           <p class="line">{b.line}</p>
           <p class="count">{b.puzzles} puzzles</p>
           <div class="buys">
-            <a class="button buy" data-n={b.n} data-asin={b.asin} data-in-asin={b.inAsin} href={`https://www.amazon.com/dp/${b.asin}`}>
+            <a class="button buy" target="_blank" rel="noopener" data-n={b.n} data-asin={b.asin} data-in-asin={b.inAsin} href={`https://www.amazon.com/dp/${b.asin}`}>
               <span class="label">Buy on Amazon</span>
             </a>
-            <a class="button alt india" data-n={b.n} data-shop="flipkart" href={`https://www.flipkart.com/${b.flipkart}`}>Buy on Flipkart</a>
+            <a class="button alt india" target="_blank" rel="noopener" data-n={b.n} data-shop="flipkart" href={`https://www.flipkart.com/${b.flipkart}`}>Buy on Flipkart</a>
           </div>
           <p class="also">Also on
-            <a class="alt" data-n={b.n} data-shop="pothi" href={`https://store.pothi.com/book/natwar-maheshwari-yaadein-volume-${b.n}/`}>Pothi.com</a>
+            <a class="alt" target="_blank" rel="noopener" data-n={b.n} data-shop="pothi" href={`https://store.pothi.com/book/natwar-maheshwari-yaadein-volume-${b.n}/`}>Pothi.com</a>
           </p>
         </div>
       </li>
@@ -113,7 +113,7 @@ const start = store === 'pothi' ? 'in' : 'us';
 </main>
 
 <footer>
-  <p>Yaadein is written and published by <a href="https://natwar.com/">Natwar Maheshwari</a>.</p>
+  <p>Yaadein is written and published by <a href="https://natwar.com/" target="_blank" rel="noopener">Natwar Maheshwari</a>.</p>
 </footer>
 
 <script is:inline>
