@@ -89,11 +89,13 @@ const start = store === 'pothi' ? 'in' : 'us';
           <h2>Volume {b.n}{b.n === have && <span class="badge">You have this one</span>}</h2>
           <p class="line">{b.line}</p>
           <p class="count">{b.puzzles} puzzles</p>
-          <a class="button buy" data-n={b.n} data-asin={b.asin} data-in-asin={b.inAsin} href={`https://www.amazon.com/dp/${b.asin}`}>
-            <span class="label">Buy on Amazon</span>
-          </a>
+          <div class="buys">
+            <a class="button buy" data-n={b.n} data-asin={b.asin} data-in-asin={b.inAsin} href={`https://www.amazon.com/dp/${b.asin}`}>
+              <span class="label">Buy on Amazon</span>
+            </a>
+            <a class="button alt india" data-n={b.n} data-shop="flipkart" href={`https://www.flipkart.com/${b.flipkart}`}>Buy on Flipkart</a>
+          </div>
           <p class="also">Also on
-            <a class="alt" data-n={b.n} data-shop="flipkart" href={`https://www.flipkart.com/${b.flipkart}`}>Flipkart</a> and
             <a class="alt" data-n={b.n} data-shop="pothi" href={`https://store.pothi.com/book/natwar-maheshwari-yaadein-volume-${b.n}/`}>Pothi.com</a>
           </p>
         </div>
@@ -202,6 +204,9 @@ const start = store === 'pothi' ? 'in' : 'us';
   .also { display: none; margin: 0.7rem 0 0; font-size: 1rem; color: var(--soft); }
   .also a { color: var(--maroon); }
   body[data-country='in'] .also { display: block; }
+  .buys { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .button.india { display: none; }
+  body[data-country='in'] .button.india { display: inline-block; }
   .button { display: inline-block; background: var(--saffron); color: var(--ink); font-weight: 600; text-decoration: none; padding: 0.7rem 1.5rem; border-radius: 999px; }
   .button:hover { filter: brightness(0.95); }
   .mine .cover img { opacity: 0.55; box-shadow: none; }
