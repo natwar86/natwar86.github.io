@@ -1,15 +1,16 @@
 ---
 // The Yaadein series page. It is served at /yaadein and at every short link printed in the books
 // (/amazon-y1 ... /amazon-y5, /pothi-y1 ... /pothi-y5). The printed links must never change;
+// India buys from Amazon.in first, with Flipkart and Pothi.com (the edition's printer) as other stores.
 // what they show can. `have` is the volume the visitor already owns, `store` the edition they bought.
 const { have = 0, store = 'amazon', canonical = 'https://natwar.com/yaadein/', index = true } = Astro.props;
 
 const books = [
-  { n: 1, asin: 'B0HN33BJW3', puzzles: 65, colour: '#7A1F2B', line: 'Old Hindi films, cricket, festivals, food and the epics' },
-  { n: 2, asin: 'B0HN9J2ZTB', puzzles: 58, colour: '#0D4A52', line: 'Train journeys, wedding bells, the spice box and tales grandmother told' },
-  { n: 3, asin: 'B0HNHB58R3', puzzles: 57, colour: '#2B2E6B', line: 'Hill stations, radio days, Doordarshan days, forts and street food' },
-  { n: 4, asin: 'B0HNMFZK9K', puzzles: 54, colour: '#174D2E', line: 'School days, the post office, scooters, fruits and family game night' },
-  { n: 5, asin: 'B0HP8BZZ98', puzzles: 53, colour: '#4A1F4F', line: "Old Bombay, chai and coffee, mother's kitchen and summer holidays at Nani's" },
+  { n: 1, asin: 'B0HN33BJW3', inAsin: 'B0HTZSWPC5', flipkart: 'yaadein-volume-1-large-print-puzzles-memories-indian-grandparents/p/itm4532e3923418d?pid=9798903309948', puzzles: 65, colour: '#7A1F2B', line: 'Old Hindi films, cricket, festivals, food and the epics' },
+  { n: 2, asin: 'B0HN9J2ZTB', inAsin: 'B0HVCXDLFM', flipkart: 'yaadein-volume-2-large-print-puzzles-memories-indian-grandparents/p/itmd2f3d9a055b0b?pid=9798945150201', puzzles: 58, colour: '#0D4A52', line: 'Train journeys, wedding bells, the spice box and tales grandmother told' },
+  { n: 3, asin: 'B0HNHB58R3', inAsin: 'B0HVCTR9C9', flipkart: 'yaadein-volume-3-large-print-puzzles-memories-indian-grandparents/p/itmfab7db84e38e8?pid=9798945150232', puzzles: 57, colour: '#2B2E6B', line: 'Hill stations, radio days, Doordarshan days, forts and street food' },
+  { n: 4, asin: 'B0HNMFZK9K', inAsin: 'B0HVD5X236', flipkart: 'yaadein-volume-4-large-print-puzzles-memories-indian-grandparents/p/itmfae6f06ea27c5?pid=9798945150218', puzzles: 54, colour: '#174D2E', line: 'School days, the post office, scooters, fruits and family game night' },
+  { n: 5, asin: 'B0HP8BZZ98', inAsin: 'B0HVCW7Z3N', flipkart: 'yaadein-volume-5-large-print-puzzles-memories-indian-grandparents/p/itme860edb9ad677?pid=9798945150225', puzzles: 53, colour: '#4A1F4F', line: "Old Bombay, chai and coffee, mother's kitchen and summer holidays at Nani's" },
 ];
 const countries = [
   { code: 'us', name: 'United States', host: 'www.amazon.com' },
@@ -81,16 +82,20 @@ const start = store === 'pothi' ? 'in' : 'us';
   <ol class="books">
     {books.map((b) => (
       <li class:list={['book', { mine: b.n === have }]} style={`--vol:${b.colour}`}>
-        <a class="cover buy" data-n={b.n} data-asin={b.asin} href={`https://www.amazon.com/dp/${b.asin}`} tabindex="-1" aria-hidden="true">
+        <a class="cover buy" data-n={b.n} data-asin={b.asin} data-in-asin={b.inAsin} href={`https://www.amazon.com/dp/${b.asin}`} tabindex="-1" aria-hidden="true">
           <img src={`/yaadein/vol${b.n}.jpg`} alt="" width="600" height="776" loading={b.n > 2 ? 'lazy' : 'eager'} />
         </a>
         <div class="about">
           <h2>Volume {b.n}{b.n === have && <span class="badge">You have this one</span>}</h2>
           <p class="line">{b.line}</p>
           <p class="count">{b.puzzles} puzzles</p>
-          <a class="button buy" data-n={b.n} data-asin={b.asin} href={`https://www.amazon.com/dp/${b.asin}`}>
+          <a class="button buy" data-n={b.n} data-asin={b.asin} data-in-asin={b.inAsin} href={`https://www.amazon.com/dp/${b.asin}`}>
             <span class="label">Buy on Amazon</span>
           </a>
+          <p class="also">Also on
+            <a class="alt" data-n={b.n} data-shop="flipkart" href={`https://www.flipkart.com/${b.flipkart}`}>Flipkart</a> and
+            <a class="alt" data-n={b.n} data-shop="pothi" href={`https://store.pothi.com/book/natwar-maheshwari-yaadein-volume-${b.n}/`}>Pothi.com</a>
+          </p>
         </div>
       </li>
     ))}
@@ -131,15 +136,19 @@ const start = store === 'pothi' ? 'in' : 'us';
       links.forEach(function (a) {
         var india = chip.dataset.code === 'in';
         a.href = india
-          ? 'https://store.pothi.com/book/natwar-maheshwari-yaadein-volume-' + a.dataset.n + '/'
+          ? 'https://www.amazon.in/dp/' + a.dataset.inAsin
           : 'https://' + chip.dataset.host + '/dp/' + a.dataset.asin;
         var label = a.querySelector('.label');
-        if (label) label.textContent = india ? 'Buy on Pothi.com' : 'Buy on Amazon';
+        if (label) label.textContent = india ? 'Buy on Amazon.in' : 'Buy on Amazon';
       });
     }
+    // A shared link can name the country: /yaadein/?country=in. It beats a saved choice or a guess.
+    var asked = '';
+    try { asked = (new URLSearchParams(location.search).get('country') || '').toLowerCase(); } catch (e) {}
+    if (!chips.some(function (c) { return c.dataset.code === asked; })) asked = '';
     var saved = '';
     try { saved = localStorage.getItem('yaadein-country') || ''; } catch (e) {}
-    set(saved || guess() || body.dataset.country);
+    set(asked || saved || guess() || body.dataset.country);
     chips.forEach(function (c) {
       c.addEventListener('click', function () {
         set(c.dataset.code);
@@ -150,6 +159,14 @@ const start = store === 'pothi' ? 'in' : 'us';
       a.addEventListener('click', function () {
         gtag('event', 'yaadein_buy_click', {
           volume: a.dataset.n, country: body.dataset.country,
+          have: body.dataset.have, store: body.dataset.store,
+        });
+      });
+    });
+    [].slice.call(document.querySelectorAll('a.alt')).forEach(function (a) {
+      a.addEventListener('click', function () {
+        gtag('event', 'yaadein_buy_click', {
+          volume: a.dataset.n, country: body.dataset.country, shop: a.dataset.shop,
           have: body.dataset.have, store: body.dataset.store,
         });
       });
@@ -182,6 +199,9 @@ const start = store === 'pothi' ? 'in' : 'us';
   .badge { font-family: 'Noto Sans', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; background: #f1e3c6; color: var(--soft); padding: 0.2rem 0.6rem; border-radius: 999px; }
   .line { margin: 0 0 0.3rem; }
   .count { margin: 0 0 1rem; color: var(--soft); font-size: 1rem; }
+  .also { display: none; margin: 0.7rem 0 0; font-size: 1rem; color: var(--soft); }
+  .also a { color: var(--maroon); }
+  body[data-country='in'] .also { display: block; }
   .button { display: inline-block; background: var(--saffron); color: var(--ink); font-weight: 600; text-decoration: none; padding: 0.7rem 1.5rem; border-radius: 999px; }
   .button:hover { filter: brightness(0.95); }
   .mine .cover img { opacity: 0.55; box-shadow: none; }
